@@ -7,7 +7,8 @@ Alejandra Mones' personal site: one HTML file, two images, no build step.
 - **Source of truth:** GitHub repo [`samumartinf/ale-website`](https://github.com/samumartinf/ale-website), branch `main`.
 - **Serving:** the domain's DNS runs on Cloudflare (nameservers `gabriella` / `ricardo`), and `alejandramones.com` is served from this repo by Cloudflare.
 - **To publish:** commit and `git push origin main`. That's it — no build command, no output directory, no artifact to upload.
-- **Verify:** `curl -s https://alejandramones.com | diff - index.html` should print nothing.
+- **Verify:** `curl -s https://alejandramones.com | diff - index.html` should print nothing. The build hook lands roughly 50 seconds after a push.
+- **Invisible deploy marker:** `index.html` ends with an HTML comment token, `<!-- deploy-canary-1520Z -->`, added on 2026-12-13 to prove the push→build→live path end to end. It renders as nothing. After any deploy, `curl -s https://alejandramones.com | grep -o 'deploy-canary-[0-9A-Za-z]*'` should still return it — if the site is up but the token is gone, something other than this repo is serving the domain.
 
 ## Files
 

@@ -1,35 +1,40 @@
 # alejandramones.com
 
-A static site: one HTML file, two images, no build step.
+Alejandra Mones' personal site: one HTML file, two images, no build step.
 
-## Before publishing
-1. Show it to Alejandra and get her sign-off on the copy and photo.
-2. Email and LinkedIn are already filled in.
+## How it is published
 
-## Option A: GitHub Pages (simplest, free, HTTPS included)
-1. Create a repo (e.g. `alejandramones.com`) and push these files to `main`. Keep the `CNAME` file.
-2. Repo → Settings → Pages → Source: deploy from branch `main`, folder `/ (root)`.
-3. At your domain registrar, add DNS records:
-   - `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `CNAME` for `www` → `<your-github-username>.github.io`
-4. Back in Settings → Pages, tick "Enforce HTTPS" once the certificate is issued.
+- **Source of truth:** GitHub repo [`samumartinf/ale-website`](https://github.com/samumartinf/ale-website), branch `main`.
+- **Serving:** the domain's DNS runs on Cloudflare (nameservers `gabriella` / `ricardo`), and `alejandramones.com` is served from this repo by Cloudflare.
+- **To publish:** commit and `git push origin main`. That's it — no build command, no output directory, no artifact to upload.
+- **Verify:** `curl -s https://alejandramones.com | diff - index.html` should print nothing.
 
-## Option B: your Hetzner server with Caddy (automatic HTTPS)
-1. Copy the files to `/var/www/alejandramones.com/`.
-2. Add to your Caddyfile, then `sudo systemctl reload caddy`:
-   ```
-   alejandramones.com, www.alejandramones.com {
-       root * /var/www/alejandramones.com
-       file_server
-       encode gzip
-   }
-   ```
-3. Point `A` records for `@` and `www` at the server's IP.
+## Files
 
-The `CNAME` file is only needed for GitHub Pages; it's harmless on Hetzner.
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole site — markup, CSS, copy, structured data |
+| `alejandra-mones.jpg` | Portrait used on the page |
+| `og-image.jpg` | Social sharing card (used by Open Graph / Twitter) |
+| `robots.txt`, `sitemap.xml` | Crawler directives and the single-URL sitemap |
+| `llms.txt` | Plain-text summary for AI assistants |
+| `CNAME` | Legacy GitHub Pages artefact — unused here (see notes) |
+
+## Editing
+
+- All copy, styles and markup live in `index.html`. No templating, no dependencies, nothing to install.
+- If you change the headline, bio or role, keep these in sync in `<head>`: `<title>`, `<meta name="description">`, the Open Graph / Twitter tags, and the schema.org `Person` JSON-LD.
+- Replacing the portrait or social card? Keep the filenames, or update every reference — the OG image is absolute-URL'd for scrapers.
+
+## Notes and gotchas
+
+- **This repo uses git's SHA-256 object format.** The GitHub repo was created SHA-256, so a SHA-1 repo cannot push to it; git fails with `the receiving end does not support this repository's hash algorithm`. The working clone here already matches. If a clone is ever rebuilt from scratch, initialise it with `git init --object-format=sha256`.
+- **`CNAME` is not used by Cloudflare.** It exists because the original plan was GitHub Pages, and it is served as a plain file at `/CNAME`. Leave GitHub Pages **disabled** while Cloudflare serves the domain — two hosts claiming the same custom domain is how you get certificate and DNS conflicts.
+- **Don't serve this from `Downloads`.** The repo lives in `~/src/alejandramones.com`.
 
 ## Search and discovery
-- `index.html` includes schema.org Person/ProfilePage data (JSON-LD), Open Graph and Twitter cards.
+
+- `index.html` includes schema.org `Person` / `ProfilePage` data (JSON-LD), Open Graph and Twitter cards.
 - `robots.txt` and `sitemap.xml` let search engines crawl the site; `llms.txt` gives AI assistants a plain summary.
-- After it's live: add the site in Google Search Console (verify with a DNS TXT record), submit `sitemap.xml`, and add https://alejandramones.com to her LinkedIn profile's Contact info / Website so the two link to each other.
-- Check the structured data at https://search.google.com/test/rich-results
+- Once live: add the domain in Google Search Console (verify with a DNS TXT record on Cloudflare), submit `sitemap.xml`, and put `https://alejandramones.com` in her LinkedIn website field so the two link to each other.
+- Check the structured data at <https://search.google.com/test/rich-results>.
